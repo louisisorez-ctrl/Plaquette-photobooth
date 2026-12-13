@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Photobooth — la séance</title>
+<meta name="theme-color" content="#3a0807">
+<meta name="description" content="Location de borne photo rétro pour vos événements : la séance commence ici.">
+<meta property="og:title" content="Le Photobooth — la séance">
+<meta property="og:image" content="slides/slide-01-1280.webp">
+<style>
+@font-face{font-family:Eczar;font-weight:800;font-display:swap;src:url(fonts/eczar-800.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:500;font-display:swap;src:url(fonts/oswald-500.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(fonts/oswald-600.woff2) format('woff2')}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Photobooth vertical">
+<style>
+:root{color-scheme:dark;--night:#120a05;--gold:#e19a1b;--gold2:#9b6a1f;--cream:#f3e3c3;--ink:#151004;--brick:#962205;--mustard:#e19a1b;
+--sw:100vw;--sh:56.25vw;--top:0px;--dh:100vh;--gut:0px;--val:0px;--bar:0px}
+*{box-sizing:border-box;min-width:0}
+html{background:#3a0807 url(img/velours-fond.webp) center top/auto 100% repeat}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--cream);font:500 16px/1.4 Oswald,"Arial Narrow",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* titres façon plaquette : serif à empattements en pointe, resserrée */
+.ttl{display:flex;justify-content:center;white-space:nowrap}
+.ttl>span{flex:none;display:inline-block;font:800 1em/1 Eczar,Georgia,serif;letter-spacing:.015em;transform:scaleX(.7);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+background:radial-gradient(ellipse 75% 55% at 50% 46%,rgba(255,196,120,.16),transparent 70%),linear-gradient(180deg,rgba(14,4,2,.25),rgba(14,4,2,.5)),url(img/velours-fond.webp) center top/auto 100% repeat-x,#2a0605}
+.deck{position:absolute;left:0;right:0;top:var(--top);height:var(--dh);display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center}
+.frame{position:relative;width:var(--sw);height:var(--sh);transform:translate(var(--wx,0),var(--wy,0));box-shadow:0 0 0 1px #000,0 0 0 4px rgba(225,154,27,.0),0 18px 50px rgba(0,0,0,.7)}
+.frame img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.contact{position:absolute;display:block;border-radius:6px}
+.contact:hover,.contact:focus-visible{background:rgba(225,154,27,.16)}
+</style>
+
+<style>
+/* ---- version verticale (téléphone ou tablette tenus droit) : rien ici ne s'applique sur ordinateur ---- */
+.vframe{display:none}
+.vert .frame{display:none}
+.vert .slide{display:block;position:relative}
+.vert .vframe{display:flex;position:absolute;left:50%;top:50%;width:374px;height:var(--vch);margin:calc(var(--vch)/-2) 0 0 -187px;
+transform:translate(var(--wx,0),var(--wy,0)) scale(var(--vs,1));background:#0d0a07;border-radius:4px;box-shadow:0 14px 30px rgba(0,0,0,.6);
+font:400 16px/normal Oswald,'Arial Narrow',sans-serif;color:#f3e3c3;cursor:pointer}
+.vframe,.vframe *{box-sizing:content-box;min-width:auto}
+.vframe a{color:#962205}
+.vframe .perf{width:16px;flex:none;background:#0d0a07 url(img/v/perf.png) center top/16px 18.5px repeat-y}
+.vframe .paper{background:radial-gradient(ellipse 95% 70% at 50% 42%,#fbf0d6 0,#f3e3c3 55%,#e3c793 100%)}
+.vframe .paper::before{content:"";position:absolute;inset:7px;border:1.5px solid #b77a28;border-radius:9px;pointer-events:none}
+.vframe .ttl>span{line-height:.95;letter-spacing:0}
+.vert .swipe{bottom:calc(var(--bar) + env(safe-area-inset-bottom) + 4px);font-size:11.5px;letter-spacing:.05em;opacity:.85}
+</style>
+<div id="stage">
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="diaporama" aria-label="Plaquette Le Photobooth"></div>
+
+<style>
+/* décor de théâtre : lambrequin festonné, pans de velours resserrés sur les côtés */
+.valance{position:absolute;left:0;right:0;top:0;height:var(--val);z-index:6;pointer-events:none;
+background:url(img/lambrequin.webp) center top/auto 100% repeat-x;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.valance[data-off]{display:none}
+.drape{position:absolute;top:0;bottom:0;width:var(--gut);z-index:3;pointer-events:none;background:url(img/rideau-gauche.webp) 0 0/100% 100% no-repeat}
+.drape.l{left:0;filter:drop-shadow(6px 0 10px rgba(0,0,0,.55))}
+.drape.r{right:0;background-image:url(img/rideau-droit.webp);filter:drop-shadow(-6px 0 10px rgba(0,0,0,.55))}
+#brand{position:fixed;z-index:30;left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));width:var(--logo,120px);height:auto;pointer-events:none;
+filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));transition:width .6s}
+</style>
+  <div class="drape l" aria-hidden="true"></div><div class="drape r" aria-hidden="true"></div>
+  <div class="valance" id="valance" aria-hidden="true"></div>
+  <img id="brand" src="img/logo-lanime.webp" alt="L'ANIME" width="480" height="321">
+
+<style>
+.fx{position:absolute;inset:0;pointer-events:none;z-index:4}
+#grain{width:100%;height:100%;mix-blend-mode:overlay}
+#dust{width:100%;height:100%}
+#vig{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(25,12,2,.28) 100%)}
+#tint{background:rgba(120,72,20,.05);mix-blend-mode:multiply}
+#flick,#cut{background:#000;opacity:0}
+#flash{background:#fff8e6;opacity:0;z-index:7}
+#smoke{z-index:7;width:100%;height:100%}
+#beam{opacity:0;background:radial-gradient(ellipse 60% 85% at 50% -8%,rgba(255,236,190,.38),transparent 70%)}
+</style>
+  <canvas class="fx" id="grain" width="192" height="108" aria-hidden="true"></canvas>
+  <canvas class="fx" id="dust" aria-hidden="true"></canvas>
+  <div class="fx" id="tint"></div><div class="fx" id="vig"></div><div class="fx" id="flick"></div>
+  <div class="fx" id="beam"></div><div class="fx" id="cut"></div>
+  <div class="fx" id="flash"></div><canvas class="fx" id="smoke" aria-hidden="true"></canvas>
+
+<style>
+.ctrl{position:absolute;z-index:8;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .6s;cursor:default}
+.live .ctrl{opacity:1}
+/* la salle : rangées de fauteuils de cinéma, commandes dans une capsule sombre par-dessus */
+.seats{position:absolute;left:0;right:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));z-index:7;pointer-events:none;
+background:url(img/sieges.webp) center bottom/auto 100% repeat-x}
+.seats[data-off]{display:none}
+#bar{left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;gap:clamp(2px,1.6vw,12px);padding:0 10px;border-radius:25px;
+background:rgba(14,5,4,.78);border:1px solid rgba(225,154,27,.45);box-shadow:0 6px 18px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#gl,#gr{top:0;bottom:0;width:var(--gut);flex-direction:column;gap:6px;padding:10px 0}
+#gl{left:0;padding-left:env(safe-area-inset-left)}#gr{right:0;padding-right:env(safe-area-inset-right)}
+.ctrl .push{flex:1}
+.btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--gold);background:rgba(18,10,5,.55)}
+#bar .btn{background:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.btn:hover{background:rgba(225,154,27,.16)}
+.btn svg{width:26px;height:26px}
+.btn.big{width:52px;height:52px}
+.btn.big svg{width:32px;height:32px}
+.count{font:600 clamp(15px,2.4vw,18px)/1 Oswald,sans-serif;color:var(--cream);min-width:3.4em;text-align:center;letter-spacing:.06em;text-shadow:0 1px 3px #000}
+.sound[aria-pressed="false"] .wave{display:none}
+.sound[aria-pressed="true"] .mute{display:none}
+</style>
+  <div class="seats" id="seats" aria-hidden="true"></div>
+  <div class="ctrl" id="bar" role="toolbar" aria-label="Navigation"></div>
+  <div class="ctrl" id="gl" hidden></div><div class="ctrl" id="gr" hidden></div>
+  <div hidden id="parts">
+    <button class="btn" id="prev" aria-label="Slide précédente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 4.5 7 12l8.5 7.5z"/></svg></button>
+    <span class="count" id="count" aria-live="polite">1 / 8</span>
+    <button class="btn" id="next" aria-label="Slide suivante"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4.5 17 12l-8.5 7.5z"/></svg></button>
+    <button class="btn sound" id="sound" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="btn" id="full" aria-label="Plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+  </div>
+
+<style>
+.swipe{display:none;position:absolute;left:0;right:0;z-index:5;text-align:center;pointer-events:none}
+.swipe{bottom:calc(var(--bar)*.8 + env(safe-area-inset-bottom) + 6px);font:500 15px/1.3 Oswald,sans-serif;color:var(--cream);opacity:.8;text-shadow:0 1px 3px #000;letter-spacing:.04em;text-transform:uppercase}
+.portrait.live .swipe{display:block}
+#hint{position:absolute;left:50%;top:calc(var(--top) + var(--dh) + 18px);transform:translateX(-50%);z-index:9;background:rgba(18,10,5,.92);border:1px solid var(--gold2);border-radius:10px;padding:10px 16px;font:500 15px/1.35 Oswald,sans-serif;color:var(--cream);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;width:max-content;max-width:90vw}
+#hint.on{opacity:1}
+#full .fs-out{display:none}#full[aria-pressed="true"] .fs-out{display:inline}#full[aria-pressed="true"] .fs-in{display:none}
+#fsTip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(86vw,380px);padding:18px 18px 14px;border-radius:10px;cursor:default;text-align:center;
+background:radial-gradient(ellipse at 50% 35%,#fbf0d6 0,#f3e3c3 60%,#e5cc9c 100%);color:#151004;box-shadow:inset 0 0 0 3px #151004,inset 0 0 0 7px #f3e3c3,inset 0 0 0 8.5px #151004,0 18px 50px rgba(0,0,0,.7)}
+#fsTip .ttl{font-size:32px;margin:0 0 8px}
+#fsTip p{margin:0 0 8px;font:500 15px/1.4 Oswald,sans-serif}
+#fsTip b{color:#962205;font-weight:600}
+#fsTip .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+#fsTip button{margin-top:6px;padding:9px 22px;border-radius:999px;border:2px solid #151004;background:#e19a1b;font:600 15px/1 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#151004}
+</style>
+  <div class="swipe" aria-hidden="true">Touchez à droite ou à gauche pour tourner les pages</div>
+  <div id="hint" role="status">Tournez votre téléphone pour voir les affiches en grand</div>
+  <div id="fsTip" role="dialog" aria-label="Plein écran" hidden>
+    <div class="ttl"><span>Plein écran</span></div>
+    <p id="fsText"></p>
+    <button id="fsClose">Compris</button>
+  </div>
+</div>
+
+<style>
+#intro{position:fixed;inset:0;z-index:20;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cur{position:absolute;top:0;bottom:0;width:50.5vw;background:url(img/rideau-gauche.webp) 0 0/100% 100% no-repeat;
+transition:transform 2.4s cubic-bezier(.62,.02,.3,1),opacity .5s 2s;will-change:transform}
+.cur.l{left:0;transform-origin:0 50%;filter:drop-shadow(8px 0 14px rgba(0,0,0,.55))}
+.cur.r{right:0;transform-origin:100% 50%;background-image:url(img/rideau-droit.webp);filter:drop-shadow(-8px 0 14px rgba(0,0,0,.55))}
+.spot{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 42% 40% at 50% 54%,rgba(255,226,170,.28),transparent 70%);transition:opacity .8s}
+#intro .top{position:absolute;left:0;right:0;top:0;height:var(--valI,110px);z-index:4;background:url(img/lambrequin.webp) center top/auto 100% repeat-x;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.open .cur{transform:scaleX(var(--gs,.05))}
+.open[data-gone] .cur{opacity:0}
+.open .spot{opacity:0}
+.open .sign{opacity:0;transform:translate(-50%,-50%) scale(.92)}
+.open[data-up] .top{transition:transform 1.4s 1.1s ease-in;transform:translateY(-110%)}
+
+/* carton façon plaquette : papier crème, encre, ruban moutarde */
+.sign{position:absolute;left:50%;top:calc(50% + var(--valI,110px)*.35);transform:translate(-50%,-50%);z-index:3;width:min(88vw,600px,150vh);
+padding:clamp(14px,4vh,30px) clamp(16px,4vw,34px) clamp(16px,4.5vh,34px);text-align:center;color:var(--ink);
+background:radial-gradient(ellipse at 50% 40%,#fbf0d6 0,#f3e3c3 55%,#e5cc9c 100%);border-radius:8px;
+box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 9px #f3e3c3,inset 0 0 0 11px var(--ink),inset 0 0 26px 8px rgba(146,62,10,.35),0 0 0 3px #7a3c10,0 22px 60px rgba(0,0,0,.75);
+transition:opacity .5s,transform .5s}
+.sign .over{margin:0;font:600 clamp(14px,min(3.4vw,4.6vh),21px)/1 Oswald,sans-serif;color:var(--brick);letter-spacing:.06em;text-transform:uppercase}
+.sign .ttl{font-size:clamp(34px,min(11.5vw,14vh),80px);line-height:.95}
+.sign .t1{margin-top:clamp(4px,1.6vh,12px);transform:rotate(-4deg)}
+.sign .t2{transform:rotate(-4deg);margin-top:-.02em}
+.swoosh{display:block;width:78%;height:auto;margin:clamp(2px,1vh,8px) auto 0;color:var(--ink)}
+.ribbon{position:relative;display:inline-block;margin-top:clamp(8px,2.4vh,18px);padding:.5em 2.3em .5em;transform:rotate(-2.5deg);
+font:600 clamp(15px,min(3.8vw,5vh),23px)/1 Oswald,sans-serif;color:#fde9c8;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 1px 0 rgba(90,40,0,.5);animation:pulse 1.6s ease-in-out infinite}
+.ribbon svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.ribbon{isolation:isolate}
+.skip{position:absolute;right:12px;bottom:12px;z-index:3;padding:10px 14px;font:500 15px/1 Oswald,sans-serif;color:var(--cream);opacity:.8;text-decoration:underline;letter-spacing:.03em}
+@keyframes pulse{50%{transform:rotate(-2.5deg) scale(1.06)}}
+</style>
+<div id="intro" role="button" tabindex="0" aria-label="Touchez pour lever le rideau">
+  <div class="cur l"></div><div class="cur r"></div><div class="spot"></div><div class="top"></div>
+  <div class="sign">
+    <p class="over">Mesdames et messieurs…</p>
+    <div class="ttl t1"><span>La séance</span></div>
+    <div class="ttl t2"><span>va commencer</span></div>
+    <svg class="swoosh" viewBox="0 0 400 34" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" d="M6 22c60-10 160-15 250-12 46 2 88 5 118 1 10-1 15-7 11-12-3-3-9-2-9 3 0 3 3 4 5 3-2 4-7 6-12 6-28 3-70 0-114-2C164 6 70 11 6 22z"/></svg>
+    <span class="ribbon">Touchez pour lever le rideau<svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8h30V2h236v6h30l-14 21 14 21h-30v-6H32v6H2l14-21z" fill="#e19a1b" stroke="#151004" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M32 8v36M268 8v36" stroke="#151004" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".55"/></svg></span>
+  </div>
+  <button class="skip" id="skip">Passer l'intro</button>
+</div>
+
+<template id="vslides">
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 30px 18px 26px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #151004; box-shadow: inset 0 0 22px 6px rgba(146,62,10,.28)">
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg)">
+        <div class="ttl" style="font-size: 30px"><span style="margin: 0 -0.201em">Le</span></div>
+        <h2 class="ttl" style="margin: -2px 0 0; font-size: 56px"><span style="margin: 0 -1.115em">Photobooth</span></h2>
+        <svg viewBox="0 0 400 34" aria-hidden="true" style="width: 250px; height: auto; margin-top: 4px; color: #151004"><path fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" d="M6 22c60-10 160-15 250-12 46 2 88 5 118 1 10-1 15-7 11-12-3-3-9-2-9 3 0 3 3 4 5 3-2 4-7 6-12 6-28 3-70 0-114-2C164 6 70 11 6 22z"></path></svg>
+      </div>
+      <img decoding="async" src="img/v/m-salut.webp" alt="La mascotte, une borne photo en bois, salue" style="width: 280px; height: auto; display: block">
+      <div style="position: relative; padding: 12px 26px; transform: rotate(-3deg); font-weight: 600; font-size: 16px; line-height: 1; color: #fde9c8; text-transform: uppercase; letter-spacing: .03em; text-shadow: 0 1px 0 rgba(90,40,0,.5)">
+        <svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><path d="M2 8h30V2h236v6h30l-14 21 14 21h-30v-6H32v6H2l14-21z" fill="#e19a1b" stroke="#151004" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path><path d="M32 8v36M268 8v36" stroke="#151004" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".55"></path></svg>
+        <span style="position: relative">Souriez, c'est dans la boîte !</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 600; text-transform: uppercase; text-align: center">
+        <p style="margin: 0; font-size: 17px; letter-spacing: .02em">Location de borne photo</p>
+        <p style="margin: 0; font-size: 21px; color: #962205">pour vos événements</p>
+        <svg viewBox="0 0 120 12" aria-hidden="true" style="width: 120px; height: 12px; margin-top: 4px"><path d="M4 6h44M72 6h44" stroke="#b77a28" stroke-width="1.5"></path><path d="M60 1.5 66 6l-6 4.5L54 6z" fill="#b77a28"></path></svg>
+      </div>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 26px 16px 24px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #151004; box-shadow: inset 0 0 22px 6px rgba(146,62,10,.28)">
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg)">
+        <div style="padding: 5px 16px 3px; background: #e19a1b; border: 2.5px solid #151004; box-shadow: 2px 3px 0 #151004"><div class="ttl" style="font-size: 26px; color: #fde9c8; text-shadow: 0 1px 0 #7a3c10"><span style="margin: 0 -1.143em">Entrez dans</span></div></div>
+        <h2 class="ttl" style="margin: 6px 0 0; font-size: 58px"><span style="margin: 0 -0.984em">La séance !</span></h2>
+      </div>
+      <img decoding="async" src="img/v/gentleman-mascotte.webp" alt="Un gentleman des années 30 présente la mascotte au garde-à-vous" style="width: 280px; height: auto; display: block">
+      <div style="width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-weight: 600; font-size: 13.5px; line-height: 1.2; text-transform: uppercase; text-align: center">
+        <p style="margin: 0; padding: 12px 8px; border: 5px solid #7a4318; border-radius: 6px; background: radial-gradient(circle at 6px 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at 6px calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),#f6e7c8; box-shadow: 0 0 0 1.5px #2a1406, 0 4px 8px rgba(0,0,0,.3); transform: rotate(-2deg); display: grid; place-items: center"><span>Une borne photo en bois faite main <span style="color: #962205">au charme rétro</span></span></p>
+        <p style="margin: 0; padding: 12px 8px; border: 5px solid #7a4318; border-radius: 6px; background: radial-gradient(circle at 6px 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at 6px calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),#f6e7c8; box-shadow: 0 0 0 1.5px #2a1406, 0 4px 8px rgba(0,0,0,.3); transform: rotate(1.5deg); display: grid; place-items: center"><span>Transforme chaque invité <span style="color: #962205">en vedette</span></span></p>
+        <p style="margin: 0; padding: 12px 8px; border: 5px solid #7a4318; border-radius: 6px; background: radial-gradient(circle at 6px 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at 6px calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),#f6e7c8; box-shadow: 0 0 0 1.5px #2a1406, 0 4px 8px rgba(0,0,0,.3); transform: rotate(1.5deg); display: grid; place-items: center"><span>Parfaite pour <span style="color: #962205">mariages, anniversaires, soirées d'entreprise et salons</span></span></p>
+        <p style="margin: 0; padding: 12px 8px; border: 5px solid #7a4318; border-radius: 6px; background: radial-gradient(circle at 6px 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) 6px,#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at 6px calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#4a2508 1.8px,transparent 2.4px),#f6e7c8; box-shadow: 0 0 0 1.5px #2a1406, 0 4px 8px rgba(0,0,0,.3); transform: rotate(-2deg); display: grid; place-items: center"><span>Vos invités repartent avec leurs souvenirs <span style="color: #962205">imprimés</span></span></p>
+      </div>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 24px 16px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #151004; box-shadow: inset 0 0 22px 6px rgba(146,62,10,.28)">
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg)">
+        <h2 class="ttl" style="margin: 0; font-size: 54px"><span style="margin: 0 -1.130em">Les formats</span></h2>
+        <div style="position: relative; margin-top: 6px; padding: 9px 24px 8px; font-weight: 600; font-size: 17px; line-height: 1; color: #fde9c8; text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 0 rgba(90,40,0,.5)">
+          <svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><path d="M2 8h30V2h236v6h30l-14 21 14 21h-30v-6H32v6H2l14-21z" fill="#e19a1b" stroke="#151004" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
+          <span style="position: relative">Au programme</span>
+        </div>
+      </div>
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 12px; font-weight: 600; text-transform: uppercase">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 18px">
+          <img loading="lazy" decoding="async" src="img/v/tirage-10x15.webp" alt="Tirage 10 × 15" style="height: 150px; width: auto; transform: rotate(-3deg); filter: drop-shadow(0 3px 5px rgba(0,0,0,.35))">
+          <p style="margin: 0; width: 120px; font-size: 22px; line-height: 1.1">10 × 15</p>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px">
+          <img loading="lazy" decoding="async" src="img/v/m-flash.webp" class="vlamp" alt="La mascotte tient sa lampe-flash" style="width: 116px; height: auto">
+          <p style="margin: 0; width: 106px; font-size: 17.5px; line-height: 1.1; text-align: right">Marque-page <span style="display: block; font-size: 14px; color: #962205">(2 ou 3 photos)</span></p>
+          <img loading="lazy" decoding="async" src="img/v/tirage-marque-page.webp" alt="Marque-page de 3 photos" style="height: 150px; width: auto; transform: rotate(2deg); filter: drop-shadow(0 3px 5px rgba(0,0,0,.35))">
+        </div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 16px">
+          <img loading="lazy" decoding="async" src="img/v/tirage-horizontal.webp" alt="Photo horizontale" style="width: 170px; height: auto; transform: rotate(-2deg); filter: drop-shadow(0 3px 5px rgba(0,0,0,.35))">
+          <p style="margin: 0; width: 110px; font-size: 19px; line-height: 1.1">Photo horizontale</p>
+        </div>
+      </div>
+      <p style="margin: 0; font-weight: 600; font-size: 14px; line-height: 1.25; text-transform: uppercase; text-align: center; color: #962205">D'autres formats sont disponibles si besoin<br><span style="color: #151004">+ GIF animé, vidéo, filtre IA et boomerang</span></p>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 24px 18px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #151004; box-shadow: inset 0 0 22px 6px rgba(146,62,10,.28)">
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg)">
+        <h2 class="ttl" style="margin: 0; font-size: 58px"><span style="margin: 0 -0.985em">Les atouts</span></h2>
+        <div style="position: relative; margin-top: 6px; padding: 9px 26px 8px; font-weight: 600; font-size: 17px; line-height: 1; color: #fde9c8; text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 0 rgba(90,40,0,.5)">
+          <svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><path d="M2 8h30V2h236v6h30l-14 21 14 21h-30v-6H32v6H2l14-21z" fill="#e19a1b" stroke="#151004" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
+          <span style="position: relative">De la borne</span>
+        </div>
+      </div>
+      <img loading="lazy" decoding="async" src="img/v/m-marche.webp" alt="La mascotte marche en levant le pouce" style="width: 190px; height: auto; display: block">
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #c99245">
+          <span style="flex: none; width: 98px; padding: 7px 0 6px; text-align: center; font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; background: #e19a1b; border: 3px double #151004; border-radius: 3px">Qualité</span>
+          <p style="margin: 0; font-weight: 600; font-size: 16px; line-height: 1.15"><span style="text-transform: uppercase">Des portraits</span><br><span style="font-size: 15px; color: #962205">nets et lumineux</span></p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #c99245">
+          <span style="flex: none; width: 98px; padding: 7px 0 6px; text-align: center; font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; background: #e19a1b; border: 3px double #151004; border-radius: 3px">Rapidité</span>
+          <p style="margin: 0; font-weight: 600; font-size: 16px; line-height: 1.15"><span style="text-transform: uppercase">Impression rapide</span><br><span style="font-size: 15px; color: #962205">photo en main en quelques secondes</span></p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #c99245">
+          <span style="flex: none; width: 98px; padding: 7px 0 6px; text-align: center; font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; background: #e19a1b; border: 3px double #151004; border-radius: 3px">Autonomie</span>
+          <p style="margin: 0; font-weight: 600; font-size: 16px; line-height: 1.15"><span style="text-transform: uppercase">Des centaines de tirages</span><br><span style="font-size: 15px; color: #962205">sans interruption</span></p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="flex: none; width: 98px; padding: 7px 0 6px; text-align: center; font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; background: #e19a1b; border: 3px double #151004; border-radius: 3px">Élégance</span>
+          <p style="margin: 0; font-weight: 600; font-size: 16px; line-height: 1.15"><span style="text-transform: uppercase">Un bel objet en bois</span><br><span style="font-size: 15px; color: #962205">qui sublime votre événement</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 24px 18px 24px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #151004; box-shadow: inset 0 0 22px 6px rgba(146,62,10,.28)">
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg)">
+        <div class="ttl" style="font-size: 30px"><span style="margin: 0 -0.839em">Comment</span></div>
+        <h2 class="ttl" style="margin: -2px 0 0; font-size: 56px"><span style="margin: 0 -1.101em">Ça marche ?</span></h2>
+        <svg viewBox="0 0 400 34" aria-hidden="true" style="width: 230px; height: auto; margin-top: 2px"><path fill="#151004" stroke="#151004" stroke-width="2.5" stroke-linejoin="round" d="M6 22c60-10 160-15 250-12 46 2 88 5 118 1 10-1 15-7 11-12-3-3-9-2-9 3 0 3 3 4 5 3-2 4-7 6-12 6-28 3-70 0-114-2C164 6 70 11 6 22z"></path></svg>
+      </div>
+      <img loading="lazy" decoding="async" src="img/v/m-pensif.webp" alt="La mascotte, pensive, réfléchit" style="width: 150px; height: auto; display: block">
+      <ol style="position: relative; width: 100%; background: linear-gradient(#b77a28,#b77a28) 16px 20px / 3px calc(100% - 40px) no-repeat; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-weight: 600; font-size: 15.5px; line-height: 1.2; text-transform: uppercase">
+        <li style="position: relative; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; background: #e19a1b; border: 2.5px solid #151004; font-family: Eczar, Georgia, serif; font-weight: 800; font-size: 20px">1</span><span style="flex: 1; padding-bottom: 8px; border-bottom: 1.5px solid #c99245">Je sélectionne mon format et on prend <span style="color: #962205">la pose</span></span></li>
+        <li style="position: relative; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; background: #e19a1b; border: 2.5px solid #151004; font-family: Eczar, Georgia, serif; font-weight: 800; font-size: 20px">2</span><span style="flex: 1; padding-bottom: 8px; border-bottom: 1.5px solid #c99245"><span style="color: #962205">Clic !</span> La borne déclenche</span></li>
+        <li style="position: relative; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; background: #e19a1b; border: 2.5px solid #151004; font-family: Eczar, Georgia, serif; font-weight: 800; font-size: 20px">3</span><span style="flex: 1; padding-bottom: 8px; border-bottom: 1.5px solid #c99245">La photo <span style="color: #962205">s'imprime</span> en un instant</span></li>
+        <li style="position: relative; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; background: #e19a1b; border: 2.5px solid #151004; font-family: Eczar, Georgia, serif; font-weight: 800; font-size: 20px">4</span><span style="flex: 1">Vos invités repartent avec <span style="color: #962205">leur souvenir</span></span></li>
+      </ol>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 24px 18px 22px; display: flex; flex-direction: column; align-items: center; color: #151004; background: radial-gradient(ellipse 70% 38% at 72% 74%, rgba(255,204,120,.38), transparent 70%), radial-gradient(ellipse 95% 30% at 50% 6%, #a87a48, transparent 78%), #3a2312; box-shadow: inset 0 0 26px 8px rgba(0,0,0,.45)">
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg); text-shadow: 0 0 14px rgba(255,232,190,.55)">
+        <h2 class="ttl" style="margin: 0; font-size: 60px"><span style="margin: 0 -0.936em">Les tarifs</span></h2>
+        <svg viewBox="0 0 400 34" aria-hidden="true" style="width: 220px; height: auto; margin-top: 2px"><path fill="#151004" stroke="#151004" stroke-width="2.5" stroke-linejoin="round" d="M6 22c60-10 160-15 250-12 46 2 88 5 118 1 10-1 15-7 11-12-3-3-9-2-9 3 0 3 3 4 5 3-2 4-7 6-12 6-28 3-70 0-114-2C164 6 70 11 6 22z"></path></svg>
+      </div>
+      <div style="position: relative; z-index: 1; width: 266px; margin-top: 34px; padding: 34px 16px 18px; background: #5a2e0c; border: 3px solid #151004; border-radius: 16px 16px 6px 6px; box-shadow: inset 0 0 0 4px #8a4f1c, 0 12px 26px rgba(0,0,0,.55), 0 26px 46px -10px rgba(255,214,140,.35)">
+        <div aria-hidden="true" style="position: absolute; inset: 7px; border: 6px dotted #ffd27a; border-radius: 11px 11px 3px 3px; filter: drop-shadow(0 0 4px #ffb347)"></div>
+        <div style="position: absolute; left: 50%; top: -24px; transform: translateX(-50%); padding: 7px 22px 5px; background: #f6e7c8; border: 3px solid #151004; border-radius: 40px 40px 8px 8px; box-shadow: 0 0 0 3px #8a4f1c"><div class="ttl" style="font-size: 26px"><span style="margin: 0 -1.002em">Au guichet</span></div></div>
+        <div style="position: relative; padding: 4px 14px; background: #f8ecd2; border: 2px solid #151004; border-radius: 6px; font-weight: 600; text-transform: uppercase">
+          <div style="padding: 10px 0; border-bottom: 1.5px solid #c99245">
+            <p style="margin: 0; font-size: 16px; line-height: 1.1">Formule photobooth <span style="display: block; font-size: 13px; color: #962205">les 400 photos</span></p>
+            <p style="margin: 2px 0 0; text-align: right; font-size: 32px; line-height: 1; color: #962205">460 € HT</p>
+          </div>
+          <div style="padding: 10px 0; border-bottom: 1.5px solid #c99245">
+            <p style="margin: 0; font-size: 16px; line-height: 1.1">Option accessoires</p>
+            <p style="margin: 2px 0 0; text-align: right; font-size: 32px; line-height: 1; color: #962205">35 € HT</p>
+          </div>
+          <div style="padding: 10px 0">
+            <p style="margin: 0; font-size: 16px; line-height: 1.1"><span style="color: #962205">Animation</span> / décor de fond</p>
+            <p style="margin: 2px 0 0; text-align: right; font-size: 30px; line-height: 1; color: #962205">Sur devis</p>
+          </div>
+        </div>
+      </div>
+      <div style="align-self: stretch; flex: 1 1 0; min-height: 0; margin: 8px -8px -12px 0; display: flex; justify-content: flex-end; align-items: flex-end">
+        <div style="position: relative; height: 100%; max-height: 259px; aspect-ratio: 540 / 795">
+          <div aria-hidden="true" style="position: absolute; left: 39.4%; top: 24.3%; width: 440px; height: 252px; margin-top: -126px; z-index: 0; pointer-events: none; transform-origin: 0 50%; transform: rotate(217.7deg); clip-path: polygon(0 50%, 100% 0, 100% 100%); background: radial-gradient(circle 440px at 0 50%, rgba(255,226,160,.75) 0, rgba(255,226,160,.4) 40%, rgba(255,226,160,.12) 85%, rgba(255,226,160,0) 100%); filter: blur(3px); mix-blend-mode: screen"></div>
+          <div aria-hidden="true" style="position: absolute; left: 39.4%; top: 24.3%; width: 440px; height: 252px; margin-top: -126px; z-index: 2; pointer-events: none; transform-origin: 0 50%; transform: rotate(217.7deg); clip-path: polygon(0 50%, 100% 0, 100% 100%); background: radial-gradient(circle 440px at 0 50%, rgba(255,226,160,.3) 0, rgba(255,226,160,.14) 45%, rgba(255,226,160,0) 100%); mix-blend-mode: screen"></div>
+          <img loading="lazy" decoding="async" src="img/v/m-lampe.webp" alt="La mascotte pointe du doigt et éclaire le guichet avec sa lampe" style="position: relative; z-index: 3; display: block; width: 100%; height: 100%">
+        </div>
+      </div>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 26px 20px 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #151004; box-shadow: inset 0 0 22px 6px rgba(146,62,10,.28)">
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg)">
+        <h2 class="ttl" style="margin: 0; font-size: 66px"><span style="margin: 0 -0.851em">Réservez</span></h2>
+        <div class="ttl" style="margin-top: 2px; font-size: 36px; color: #962205"><span style="margin: 0 -1.315em">votre séance !</span></div>
+        <svg viewBox="0 0 400 34" aria-hidden="true" style="width: 230px; height: auto; margin-top: 4px"><path fill="#151004" stroke="#151004" stroke-width="2.5" stroke-linejoin="round" d="M6 22c60-10 160-15 250-12 46 2 88 5 118 1 10-1 15-7 11-12-3-3-9-2-9 3 0 3 3 4 5 3-2 4-7 6-12 6-28 3-70 0-114-2C164 6 70 11 6 22z"></path></svg>
+      </div>
+      <p style="margin: 0; font-weight: 600; font-size: 18px; line-height: 1.25; text-transform: uppercase; text-align: center">Votre prochain souvenir<br>commence <span style="color: #962205">ici.</span></p>
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 12px">
+        <a href="tel:+33757587377" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 18px; background: #e19a1b; border: 3px solid #151004; border-radius: 12px; box-shadow: 3px 4px 0 #151004; color: #151004; text-decoration: none">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#151004" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="#fde9c8"></path></svg>
+          <span style="display: flex; flex-direction: column; font-weight: 600; text-transform: uppercase; line-height: 1.1"><span style="font-size: 21px; letter-spacing: .03em">Appeler</span><span style="font-size: 16px; color: #5a1503">07 57 58 73 77</span></span>
+        </a>
+        <a href="mailto:photoevent76@gmail.com" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 18px; background: #f8ecd2; border: 3px solid #151004; border-radius: 12px; box-shadow: 3px 4px 0 #151004; color: #151004; text-decoration: none">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#151004" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="#e19a1b"></rect><path d="m3.5 6 8.5 7 8.5-7"></path></svg>
+          <span style="display: flex; flex-direction: column; font-weight: 600; line-height: 1.1"><span style="font-size: 21px; letter-spacing: .03em; text-transform: uppercase">Écrire un email</span><span style="font-size: 16px; color: #962205">photoevent76@gmail.com</span></span>
+        </a>
+      </div>
+      <div style="position: relative; width: 100%; height: 205px">
+        <img loading="lazy" decoding="async" src="img/v/fin.webp" alt="Fin" style="position: absolute; left: 0; top: 18px; width: 156px; height: auto; transform: rotate(-4deg)">
+        <img loading="lazy" decoding="async" src="img/v/bobine.webp" alt="" style="position: absolute; left: 0; bottom: 6px; width: 150px; height: auto">
+        <img loading="lazy" decoding="async" src="img/v/m-saut.webp" alt="La mascotte saute de joie et fait coucou" style="position: absolute; right: 0; bottom: 0; width: 172px; height: auto">
+      </div>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+  <div class="vframe">
+    <div class="perf" aria-hidden="true"></div>
+    <div class="paper" style="position: relative; flex: 1 1 0; min-width: 0; margin: 6px 0; border-radius: 12px; padding: 20px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #151004; box-shadow: inset 0 0 22px 6px rgba(146,62,10,.28)">
+      <h2 style="margin: 0; line-height: 0"><img loading="lazy" decoding="async" src="img/v/lanime-grand.webp" alt="L'ANIME — la mascotte tient une bande de photos et lève le pouce" style="width: 310px; height: auto; display: block"></h2>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+  </div>
+</template>
+<script>
+{
+/* ---- réglages faciles ---- */
+const VOL={ambiance:.28,rideau:1,flash:1};      // volumes (0 à 1)
+const FX={grain:.12,flicker:.035,weave:.6,scratch:.06,dust:.35};  // intensité du filtre projecteur
+
+const SLIDES=[
+ {id:'couverture',t:'Le Photobooth',alt:"Le Photobooth — Souriez, c'est dans la boîte ! Location de borne photo pour vos événements. La mascotte, une borne photo en bois, salue."},
+ {id:'seance',t:'La séance',alt:"Entrez dans la séance ! Une borne photo en bois faite main au charme rétro. Transforme chaque invité en vedette. Parfaite pour mariages, anniversaires, soirées d'entreprise et salons. Vos invités repartent avec leurs souvenirs imprimés."},
+ {id:'formats',t:'Les formats',alt:"Les formats au programme : 10 × 15, marque-page (2 ou 3 photos) et photo horizontale. D'autres formats sont disponibles si besoin : GIF animé, vidéo, filtre IA et boomerang."},
+ {id:'atouts',t:'Les atouts',alt:"Les atouts de la borne. Qualité : des portraits nets et lumineux. Rapidité : impression rapide, photo en main en quelques secondes. Autonomie : des centaines de tirages sans interruption. Élégance : un bel objet en bois qui sublime votre événement."},
+ {id:'fonctionnement',t:'Comment ça marche',alt:"Comment ça marche ? 1. Je sélectionne mon format et on prend la pose. 2. Clic ! La borne déclenche. 3. La photo s'imprime en un instant. 4. Vos invités repartent avec leur souvenir."},
+ {id:'tarifs',t:'Les tarifs',alt:"Les tarifs, au guichet : formule photobooth, les 400 photos, 460 € HT. Option accessoires, 35 € HT. Animation ou décor de fond, sur devis."},
+ {id:'reserver',t:'Réservez',alt:"Réservez votre séance ! Votre prochain souvenir commence ici. Téléphone : 07 57 58 73 77. Email : photoevent76@gmail.com."},
+ {id:'logo',t:"L'Anime",alt:"Logo L'Anime : la mascotte borne photo tient une bande de photos et lève le pouce."}
+];
+const FORMATS=2, LAMP={x:.252,y:.467};
+const CONTACTS=[{href:'tel:+33757587377',l:'Appeler le 07 57 58 73 77',x:13.5,y:68.4,w:27,h:4.9},
+                {href:'mailto:photoevent76@gmail.com',l:'Écrire à photoevent76@gmail.com',x:13.5,y:73.9,w:34.5,h:4.9}];
+
+const $=s=>document.querySelector(s);
+const deck=$('#deck'), body=document.body, root=document.documentElement;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+deck.innerHTML=SLIDES.map((s,i)=>{
+  const n=String(i+1).padStart(2,'0');
+  const links=i===6?CONTACTS.map(c=>`<a class="contact" href="${c.href}" aria-label="${c.l}" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%"></a>`).join(''):'';
+  return `<section class="slide" id="${s.id}" aria-roledescription="slide" aria-label="${i+1} sur 8 : ${s.t}">
+    <div class="frame"><img src="slides/slide-${n}-1280.webp" srcset="slides/slide-${n}-1280.webp 1280w, slides/slide-${n}.webp 1920w" sizes="100vw" alt="${s.alt}" ${i<2?'':'loading="lazy"'} decoding="async">${links}</div></section>`}).join('');
+const slides=[...deck.children];
+const VLAMP={x:.579,y:.172};                  // lampe de la mascotte dans l'image de la slide 3 verticale
+const VMIN=640;                            // hauteur mini d'une carte verticale (px) avant réduction
+[...$('#vslides').content.children].forEach((v,i)=>slides[i].appendChild(v));
+const intro=$('#intro');
+
+/* ---------- mise en page : l'affiche la plus grande possible ---------- */
+const P={prev:$('#prev'),count:$('#count'),next:$('#next'),sound:$('#sound'),full:$('#full')};
+const bar=$('#bar'), gl=$('#gl'), gr=$('#gr'), val=$('#valance');
+function push(){const d=document.createElement('div');d.className='push';return d}
+let mode='';
+const probe=document.createElement('div');probe.style.cssText='position:fixed;left:0;top:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';body.appendChild(probe);
+function layout(){
+  const W=innerWidth, H=innerHeight, R=16/9, BAR=56, GUT=60;
+  let sw,sh,top,dh,gut,valH=0,barH=0,m;
+  if(H>W*1.1 && W<=834){                  // téléphone ou tablette tenus droit : affiches verticales
+    m='vert'; const ps=getComputedStyle(probe), st=parseFloat(ps.paddingTop)||0, sb=parseFloat(ps.paddingBottom)||0;
+    valH=50+st; barH=64; top=valH+4; dh=H-top-(barH+sb+24); sw=W; sh=dh; gut=0;
+    const vs=Math.min((W-16)/374,dh/VMIN); root.style.setProperty('--vs',vs.toFixed(4)); root.style.setProperty('--vch',(dh/vs).toFixed(1)+'px');
+  }else if(W/H>R && (W-H*R)/2>=GUT){            // paysage large (téléphone couché) : pleine hauteur, rideaux et commandes sur les côtés
+    m='side'; sh=H; sw=H*R; top=0; dh=H; gut=(W-sw)/2;
+  }else{                                    // portrait, tablette, ordinateur : lambrequin en haut, bord de scène en bas
+    m='bottom'; barH=Math.round(Math.min(150,Math.max(74,H*(H>W?.15:.11)))); valH=Math.round(Math.min(124,Math.max(52,H*.13)));
+    const avail=H-valH-barH; sw=Math.min(W,avail*R); sh=sw/R;
+    const free=avail-sh; top=valH+free*(H>W?.42:.5); dh=sh; gut=Math.max(0,(W-sw)/2);
+  }
+  const s=root.style;
+  s.setProperty('--sw',sw+'px'); s.setProperty('--sh',sh+'px'); s.setProperty('--top',top+'px'); s.setProperty('--dh',dh+'px');
+  s.setProperty('--gut',gut+'px'); s.setProperty('--val',valH+'px'); s.setProperty('--bar',barH+'px');
+  /* rideau d'ouverture : même lambrequin, et les pans se resserrent jusqu'à la largeur des rideaux latéraux */
+  s.setProperty('--valI',(valH||Math.round(Math.min(110,Math.max(56,H*.16))))+'px');
+  s.setProperty('--gs',gut>2?(gut/(W*.505)).toFixed(4):'0.06');
+  /* logo en haut à gauche : sur le lambrequin, ou en haut du rideau de gauche quand le téléphone est couché */
+  s.setProperty('--logo',(m==='vert'?62:m==='side'?Math.max(42,(gut-14)*.78):Math.min(W*.22,valH*.95,125))+'px');
+  intro.toggleAttribute('data-up',!valH); intro.toggleAttribute('data-gone',gut<=2);
+  val.toggleAttribute('data-off',!valH); $('#seats').toggleAttribute('data-off',!barH);
+  body.classList.toggle('portrait',H>W); body.classList.toggle('vert',m==='vert');
+  if(m!==mode){ mode=m;
+    if(m==='side'){ bar.hidden=true; gl.hidden=gr.hidden=false;
+      gl.replaceChildren(push(),P.prev,push(),P.count); gr.replaceChildren(P.full,push(),P.next,push(),P.sound);
+      P.prev.classList.add('big'); P.next.classList.add('big');
+    }else{ bar.hidden=false; gl.hidden=gr.hidden=true;
+      bar.replaceChildren(P.prev,P.count,P.next,P.sound,P.full); P.prev.classList.remove('big'); P.next.classList.remove('big'); }
+  }
+}
+layout();
+addEventListener('resize',()=>{layout();goTo(cur,true)});
+
+/* ---------- son ---------- */
+const files={ambiance:'audio/projecteur_ambiance.mp3',rideau:'audio/rideau.mp3',flash:'audio/flash_magnesium.mp3',silence:'audio/silence.mp3'};
+let quiet=null, ctx=null, master=null, ambGain=null, ambSrc=null, bufs={}, soundOn=store.get('pbv-son')!=='off', unlocked=false;
+const sbtn=P.sound; sbtn.setAttribute('aria-pressed',soundOn);
+try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  ctx=new AC();
+  const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-10; comp.ratio.value=4; comp.connect(ctx.destination);
+  master=ctx.createGain(); master.gain.value=soundOn?1:0; master.connect(comp);
+  ambGain=ctx.createGain(); ambGain.gain.value=0; ambGain.connect(master);
+}catch(e){ctx=null}
+const ready={};
+for(const k of ['ambiance','rideau','flash']) ready[k]=fetch(files[k]).then(r=>{if(!r.ok) throw 0; return r.arrayBuffer()})
+  .then(b=>ctx?new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko)):null).then(b=>{bufs[k]=b;return b}).catch(()=>null);
+const html={};                                  // secours si Web Audio n'est pas disponible
+function fallback(k,vol,loop){ try{ const a=html[k]||(html[k]=new Audio(files[k])); a.loop=!!loop; a.volume=soundOn?vol:0; a.currentTime=0; a.play().catch(()=>{}); }catch(e){} }
+function unlock(){                               // appelé dans le geste de l'utilisateur
+  if(unlocked) return; unlocked=true;
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  /* iPhone : une boucle de silence en lecture « média » évite que le bouton silencieux coupe les bruitages */
+  try{ quiet=new Audio(files.silence); quiet.loop=true; quiet.setAttribute('playsinline',''); quiet.setAttribute('x-webkit-airplay','deny'); if(soundOn) quiet.play().catch(()=>{}); }catch(e){}
+  if(!ctx) return;
+  try{ ctx.resume(); const b=ctx.createBuffer(1,1,22050), s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.start(0); }catch(e){}
+}
+function play(k,vol){
+  if(!ctx){ fallback(k,vol); return; }
+  const go=b=>{ if(!b) return; const s=ctx.createBufferSource(), g=ctx.createGain(); g.gain.value=vol; s.buffer=b; s.connect(g).connect(master); s.start(); };
+  bufs[k]?go(bufs[k]):ready[k].then(go);
+}
+function startAmbience(){
+  if(!ctx){ fallback('ambiance',VOL.ambiance*.6,true); return; }
+  if(ambSrc) return;
+  ready.ambiance.then(b=>{ if(!b||ambSrc) return; ambSrc=ctx.createBufferSource(); ambSrc.buffer=b; ambSrc.loop=true; ambSrc.connect(ambGain); ambSrc.start();
+    ambGain.gain.setTargetAtTime(VOL.ambiance,ctx.currentTime,.8); });
+}
+function duck(){ if(!ctx) return; const t=ctx.currentTime; ambGain.gain.cancelScheduledValues(t); ambGain.gain.setTargetAtTime(VOL.ambiance*.3,t,.04); ambGain.gain.setTargetAtTime(VOL.ambiance,t+1.2,.4); }
+sbtn.addEventListener('click',e=>{
+  e.stopPropagation(); unlock();
+  soundOn=!soundOn; sbtn.setAttribute('aria-pressed',soundOn); store.set('pbv-son',soundOn?'on':'off');
+  if(quiet){ try{ soundOn?quiet.play().catch(()=>{}):quiet.pause(); }catch(e){} }
+  if(ctx){ try{ctx.resume()}catch(e){} master.gain.setTargetAtTime(soundOn?1:0,ctx.currentTime,.08); if(soundOn) startAmbience(); }
+  else for(const k in html) html[k].volume=soundOn?(k==='ambiance'?VOL.ambiance*.6:1):0;
+  if(soundOn&&!ctx&&!html.ambiance) startAmbience();
+});
+document.addEventListener('visibilitychange',()=>{ if(!unlocked) return; try{ if(document.hidden){ ctx&&ctx.suspend(); quiet&&quiet.pause(); } else if(soundOn){ ctx&&ctx.resume(); quiet&&quiet.play().catch(()=>{}); } }catch(e){} });
+
+/* ---------- navigation ---------- */
+let cur=0, started=false, finished=false, introTimer=0;
+function goTo(i,instant){ i=Math.max(0,Math.min(slides.length-1,i)); deck.scrollTo({left:i*deck.clientWidth,behavior:(instant||reduce)?'auto':'smooth'}); }
+P.prev.addEventListener('click',e=>{e.stopPropagation();goTo(cur-1)});
+P.next.addEventListener('click',e=>{e.stopPropagation();goTo(cur+1)});
+/* ---------- plein écran ----------
+   Android, iPad, ordinateur : vrai plein écran (automatique quand on lève le rideau, puis bouton pour entrer/sortir).
+   iPhone : Safari ne le permet pas aux pages web ; le bouton explique l'ajout à l'écran d'accueil (vrai plein écran). */
+const AUTO_FULLSCREEN=true;
+const canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function enterFS(){ try{ const r=root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen&&root.webkitRequestFullscreen(); r&&r.catch&&r.catch(()=>{}); }catch(e){} }
+function exitFS(){ try{ const r=document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen&&document.webkitExitFullscreen(); r&&r.catch&&r.catch(()=>{}); }catch(e){} }
+const syncFS=()=>P.full.setAttribute('aria-pressed',!!fsEl());
+document.addEventListener('fullscreenchange',syncFS); document.addEventListener('webkitfullscreenchange',syncFS);
+if(isApp) P.full.hidden=true;   // déjà en plein écran (application installée)
+const fsTip=$('#fsTip');
+function showTip(){
+  $('#fsText').innerHTML=isIOS
+    ? 'Sur iPhone, Safari ne permet pas aux sites de passer en plein écran.<br>Pour l\'avoir : touchez <b>Partager</b> <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#962205" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> puis <b>« Sur l\'écran d\'accueil »</b>, et ouvrez la séance depuis l\'icône.<br>Sinon, tournez votre téléphone : l\'affiche prend toute la hauteur.'
+    : 'Votre navigateur ne permet pas le plein écran.<br>Tournez votre téléphone : l\'affiche prend toute la hauteur.';
+  fsTip.hidden=false; $('#fsClose').focus();
+}
+$('#fsClose').addEventListener('click',e=>{ e.stopPropagation(); fsTip.hidden=true; });
+fsTip.addEventListener('click',e=>e.stopPropagation());
+P.full.addEventListener('click',e=>{ e.stopPropagation(); unlock(); if(canFS){ fsEl()?exitFS():enterFS(); } else showTip(); });
+$('#bar').addEventListener('click',e=>e.stopPropagation());
+/* toucher à gauche = slide précédente, à droite = slide suivante (partout sur l'écran) */
+$('#stage').addEventListener('click',e=>{
+  if(!finished||e.target.closest('a,button,.ctrl,#fsTip')) return;
+  unlock(); goTo(e.clientX<innerWidth/2?cur-1:cur+1);
+});
+document.addEventListener('keydown',e=>{
+  if(!started){ if(e.key==='Enter'||e.key===' '){e.preventDefault();unlock();if(AUTO_FULLSCREEN&&canFS&&!isApp&&!fsEl()) enterFS();openCurtain(true)} return; }
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();goTo(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();goTo(cur-1)}
+  else if(e.key==='Home'){goTo(0)} else if(e.key==='End'){goTo(slides.length-1)}
+});
+let wheelT=0;
+deck.addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)<Math.abs(e.deltaX)) return; e.preventDefault(); const n=Date.now(); if(n-wheelT<650||Math.abs(e.deltaY)<12) return; wheelT=n; goTo(cur+(e.deltaY>0?1:-1)); },{passive:false});
+addEventListener('hashchange',()=>{ const i=SLIDES.findIndex(s=>s.id===location.hash.slice(1)); if(i>=0&&i!==cur) goTo(i); });
+
+const seen=new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ const i=slides.indexOf(e.target); if(i!==cur) changed(i); } },{root:deck,threshold:.6});
+slides.forEach(s=>seen.observe(s));
+function changed(i){
+  const prev=cur; cur=i;
+  P.count.textContent=`${i+1} / ${slides.length}`;
+  P.prev.style.visibility=i?'':'hidden'; P.next.style.visibility=i<slides.length-1?'':'hidden';
+  try{ history.replaceState(null,'','#'+SLIDES[i].id) }catch(e){}
+  [i+1,i-1].forEach(k=>{ slides[k]?.querySelectorAll('img').forEach(im=>im.loading='eager'); });
+  if(!finished||prev===i) return;
+  stopSmoke(); cutFx();
+  if(i===FORMATS) magnesium();
+}
+P.prev.style.visibility='hidden';
+
+/* ---------- effets ---------- */
+const cut=$('#cut'), flash=$('#flash');
+function cutFx(){
+  if(reduce) return;
+  cut.animate([{opacity:.6},{opacity:.12},{opacity:.4},{opacity:0}],{duration:300,easing:'steps(4,end)'});
+  slides[cur].querySelector(mode==='vert'?'.vframe':'.frame').animate([{translate:'0 -5px'},{translate:'0 3px'},{translate:'0 0'}],{duration:220,easing:'steps(3,end)'});
+}
+const sm=$('#smoke'), sc=sm.getContext('2d'); let puffs=[], haze=null, smokeRaf=0;
+function sizeCanvas(c,scale){ c.width=Math.round(innerWidth*scale); c.height=Math.round(innerHeight*scale); }
+/* une bouffée de fumée « cotonneuse » dessinée une fois, réutilisée pour toutes les particules */
+const puffImg=(()=>{ const c=document.createElement('canvas'); c.width=c.height=160; const x=c.getContext('2d');
+  for(let i=0;i<16;i++){ const r=22+Math.random()*34, a=Math.random()*6.28, d=Math.random()*38, cx=80+Math.cos(a)*d, cy=80+Math.sin(a)*d;
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,'rgba(242,236,226,.46)'); g.addColorStop(.6,'rgba(236,229,218,.2)'); g.addColorStop(1,'rgba(236,229,218,0)');
+    x.fillStyle=g; x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); }
+  return c; })();
+const SMOKE={burst:34,spread:64,peak:1,duration:2.6};   // réglages de la fumée
+/* flash + fumée + son : une seule fois par visite */
+let flashDone=false; try{ flashDone=sessionStorage.getItem('pbv-flash')==='1'; }catch(e){}
+function magnesium(){
+  if(flashDone) return; flashDone=true; try{ sessionStorage.setItem('pbv-flash','1'); }catch(e){}
+  if(soundOn) play('flash',VOL.flash); duck();
+  flash.animate([{opacity:0},{opacity:.92,offset:.07},{opacity:.25,offset:.35},{opacity:0}],{duration:reduce?250:700,easing:'ease-out'});
+  if(reduce) return;
+  sizeCanvas(sm,.5);
+  /* position finale de l'affiche (même si le défilement n'est pas encore terminé) */
+  const V=mode==='vert', r=slides[cur].querySelector(V?'.vframe':'.frame').getBoundingClientRect(), shift=slides[cur].getBoundingClientRect().left-deck.getBoundingClientRect().left, k=V?r.height/1080*.5:r.width/1920*.5;
+  const fx=(r.left-shift)*.5, fy=r.top*.5, fw=r.width*.5, fh=r.height*.5, rnd=(a,b)=>a+Math.random()*(b-a);
+  let ox=fx+fw*LAMP.x, oy=fy+fh*LAMP.y, lx=LAMP.x;
+  if(V){ const L=slides[cur].querySelector('.vlamp').getBoundingClientRect(); ox=(L.left-shift+L.width*VLAMP.x)*.5; oy=(L.top+L.height*VLAMP.y)*.5; lx=(ox-fx)/fw; }
+  puffs=[];
+  /* 1. le nuage qui jaillit de la lampe */
+  for(let i=0;i<SMOKE.burst;i++){ const ang=rnd(-2.1,.5), sp=rnd(160,480)*k;
+    puffs.push({x:ox+rnd(-30,30)*k,y:oy+rnd(-25,25)*k,vx:Math.cos(ang)*sp+140*k,vy:Math.sin(ang)*sp-40*k,drag:rnd(.9,1.6),
+      r:rnd(50,90)*k,g:rnd(260,520)*k,life:rnd(1.4,2.2),t:-rnd(0,.15),a:rnd(.6,1),rot:rnd(0,6.28),spin:rnd(-.4,.4)}); }
+  /* 2. la fumée qui envahit toute l'affiche, de la lampe vers la droite */
+  for(let i=0;i<SMOKE.spread;i++){ const u=Math.random(), px=fx+fw*(lx*.6+u*(1.02-lx*.6)), py=fy+fh*rnd(.02,.98);
+    puffs.push({x:px,y:py,vx:rnd(10,45)*k,vy:-rnd(8,40)*k,drag:.4,r:rnd(90,160)*k,g:rnd(160,300)*k,life:rnd(1.3,2.0),t:-(.05+u*.4+rnd(0,.15)),a:rnd(.6,1),rot:rnd(0,6.28),spin:rnd(-.2,.2)}); }
+  haze={x:fx,y:fy,w:fw,h:fh,t:0};
+  let last=performance.now(); cancelAnimationFrame(smokeRaf);
+  const step=now=>{ const dt=Math.min(.05,(now-last)/1000); last=now; sc.clearRect(0,0,sm.width,sm.height); let alive=0;
+    /* voile léger sur toute l'affiche */
+    haze.t+=dt; const ht=haze.t/SMOKE.duration;
+    if(ht<1){ alive++; const ha=.3*SMOKE.peak*Math.min(1,haze.t/.45)*Math.max(0,1-Math.max(0,ht-.3)/.7);
+      sc.fillStyle=`rgba(236,229,218,${ha})`; sc.fillRect(haze.x,haze.y,haze.w,haze.h); }
+    for(const p of puffs){ p.t+=dt; if(p.t<0){ alive++; continue; } if(p.t>p.life) continue; alive++;
+      const u=p.t/p.life, f=Math.exp(-p.drag*dt*1.6); p.vx*=f; p.vy*=f; p.vy-=6*k*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.spin*dt;
+      const rad=p.r+p.g*(1-Math.pow(1-u,2.2)), al=SMOKE.peak*p.a*Math.min(1,p.t*5)*Math.pow(1-u,1.2);
+      sc.save(); sc.globalAlpha=al; sc.translate(p.x,p.y); sc.rotate(p.rot); sc.drawImage(puffImg,-rad,-rad,rad*2,rad*2); sc.restore(); }
+    if(alive) smokeRaf=requestAnimationFrame(step); else sc.clearRect(0,0,sm.width,sm.height); };
+  smokeRaf=requestAnimationFrame(step);
+}
+function stopSmoke(){ cancelAnimationFrame(smokeRaf); puffs=[]; sc.clearRect(0,0,sm.width,sm.height); }
+
+/* filtre vieux projecteur : grain, scintillement, rayures, poussières, léger tremblement */
+const gc=$('#grain'), g2=gc.getContext('2d'), frames=[];
+for(let f=0;f<6;f++){ const c=document.createElement('canvas'); c.width=192; c.height=108; const x=c.getContext('2d'), d=x.createImageData(192,108);
+  for(let p=0;p<d.data.length;p+=4){ const v=128+(Math.random()-.5)*255; d.data[p]=d.data[p+1]=d.data[p+2]=v; d.data[p+3]=255; } x.putImageData(d,0,0); frames.push(c); }
+g2.drawImage(frames[0],0,0); gc.style.opacity=FX.grain;
+const dc=$('#dust'), d2=dc.getContext('2d'), flick=$('#flick'); let marks=[];
+sizeCanvas(dc,.5); addEventListener('resize',()=>sizeCanvas(dc,.5));
+let lastF=0, fr=0;
+function tick(now){
+  requestAnimationFrame(tick);
+  if(now-lastF<41) return; lastF=now; fr++;
+  g2.drawImage(frames[fr%6],(Math.random()*40|0)-20,(Math.random()*24|0)-12); g2.drawImage(frames[(fr+3)%6],0,0,192,108,(Math.random()*40|0)-20,0,192,108);
+  flick.style.opacity=(Math.random()*FX.flicker).toFixed(3);
+  if(fr%3===0) deck.style.cssText=`--wx:${((Math.random()-.5)*FX.weave*2).toFixed(2)}px;--wy:${((Math.random()-.5)*FX.weave*2).toFixed(2)}px`;
+  const W=dc.width,H=dc.height; d2.clearRect(0,0,W,H);
+  if(Math.random()<FX.scratch) marks.push({k:'s',x:Math.random()*W,life:2+Math.random()*5|0,a:.12+Math.random()*.2,light:Math.random()<.6});
+  if(Math.random()<FX.dust) marks.push({k:'d',x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.8,life:1+(Math.random()*2|0),a:.25+Math.random()*.3,hair:Math.random()<.12,ang:Math.random()*6});
+  marks=marks.filter(m=>m.life-->0);
+  for(const m of marks){
+    if(m.k==='s'){ d2.strokeStyle=m.light?`rgba(255,246,225,${m.a})`:`rgba(30,18,8,${m.a})`; d2.lineWidth=.8; d2.beginPath(); d2.moveTo(m.x,0); d2.bezierCurveTo(m.x+2,H*.3,m.x-2,H*.7,m.x+1,H); d2.stroke(); m.x+=(Math.random()-.5)*1.5; }
+    else if(m.hair){ d2.strokeStyle=`rgba(25,15,6,${m.a})`; d2.lineWidth=.7; d2.beginPath(); d2.moveTo(m.x,m.y); d2.quadraticCurveTo(m.x+12*Math.cos(m.ang),m.y+12*Math.sin(m.ang),m.x+18*Math.cos(m.ang+1),m.y+18*Math.sin(m.ang+1)); d2.stroke(); }
+    else { d2.fillStyle=`rgba(25,15,6,${m.a})`; d2.beginPath(); d2.arc(m.x,m.y,m.r,0,7); d2.fill(); }
+  }
+}
+if(!reduce) requestAnimationFrame(tick);
+
+/* ---------- rideau d'ouverture ---------- */
+function openCurtain(animated){
+  if(started){ finishIntro(); return; }
+  started=true;
+  if(soundOn){ if(animated) play('rideau',VOL.rideau); startAmbience(); }
+  const h=SLIDES.findIndex(s=>s.id===location.hash.slice(1)); if(h>0) goTo(h,true);
+  if(!animated||reduce){ finishIntro(); return; }
+  intro.classList.add('open');
+  setTimeout(()=>$('#beam').animate([{opacity:0},{opacity:1},{opacity:0}],{duration:1700,easing:'ease-out'}),900);
+  introTimer=setTimeout(finishIntro,2400);
+}
+function finishIntro(){
+  if(finished) return; finished=true; clearTimeout(introTimer);
+  intro.remove(); body.classList.add('live'); deck.focus({preventScroll:true});
+  if(cur===FORMATS) magnesium();
+  const touch=matchMedia('(pointer: coarse)').matches;
+  if(touch&&innerHeight>innerWidth&&mode!=='vert'&&!store.get('pbv-hint')){ store.set('pbv-hint','1'); const h=$('#hint'); h.classList.add('on'); setTimeout(()=>h.classList.remove('on'),4500); }
+}
+intro.addEventListener('click',e=>{ unlock(); if(AUTO_FULLSCREEN&&canFS&&!isApp&&!fsEl()) enterFS(); if(e.target.id==='skip'){ e.stopPropagation(); started?finishIntro():openCurtain(false); return; } openCurtain(true); });
+/* application : fonctionne aussi hors connexion une fois ouverte une première fois */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+}
+</script>
+</body>
+</html>

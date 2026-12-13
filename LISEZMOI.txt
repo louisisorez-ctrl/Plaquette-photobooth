@@ -1,0 +1,33 @@
+PHOTOBOOTH VERTICAL — SITE DE TEST
+==================================
+Copie du site « Le Photobooth — la séance » : sur ordinateur et téléphone couché,
+c'est exactement le même site. Sur téléphone ou tablette tenus droit, les 8 slides
+s'affichent en version verticale (dossier img/v/). Application, cache et réglages
+séparés du site actuel (nom « Photobooth vertical », cache photobooth-vertical-v1).
+Après une modification : changer photobooth-vertical-v1 en v2, v3… dans sw.js.
+
+LE PHOTOBOOTH — LA SÉANCE : site prêt à mettre en ligne
+=======================================================
+
+1. METTRE EN LIGNE
+   Envoyer TOUT le contenu de ce dossier (index.html, manifest.webmanifest, sw.js
+   et les dossiers slides, audio, fonts, icons) dans le dossier public de ton
+   hébergement (souvent « www » ou « public_html »), ou dans un sous-dossier
+   (ex. www/plaquette/).
+   L'adresse doit être en https (certificat SSL, gratuit chez la plupart des hébergeurs).
+
+2. EN FAIRE UNE APPLICATION (plein écran, sans barre)
+   - iPhone : ouvrir l'adresse dans Safari > bouton Partager > « Sur l'écran d'accueil ».
+   - Android : ouvrir l'adresse dans Chrome > menu ⋮ > « Installer l'application »
+     (ou « Ajouter à l'écran d'accueil »).
+   L'icône de la mascotte apparaît sur l'écran d'accueil. Une fois ouverte une
+   première fois avec du réseau, l'application marche aussi sans connexion.
+
+3. APRÈS UNE MODIFICATION DU SITE
+   Remplacer les fichiers, puis dans sw.js changer  photobooth-v1  en  photobooth-v2
+   (puis v3, etc.) pour que les téléphones prennent la nouvelle version.
+
+Réglages rapides (en haut du script dans index.html) :
+   VOL   = volumes des sons
+   FX    = intensité du filtre vieux projecteur
+   SMOKE = quantité et durée de la fumée de la slide des formats
