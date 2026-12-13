@@ -1,7 +1,7 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // SITE DE TEST « Photobooth vertical » : cache séparé de celui du site actuel (même adresse de base).
 // Après une modification du site, changer le numéro de version ci-dessous (v1, v2…).
-const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v9';
+const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v10';
 const FILES=[
 "./",
 "index.html",
@@ -41,7 +41,6 @@ const FILES=[
 "icons/icon-192.png",
 "icons/icon-512.png",
 "icons/icon-maskable-512.png",
-"img/v/bobine.webp",
 "img/v/fin.webp",
 "img/v/gentleman-mascotte.webp",
 "img/v/lanime-grand.webp",
