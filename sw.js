@@ -1,7 +1,7 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // SITE DE TEST « Photobooth vertical » : cache séparé de celui du site actuel (même adresse de base).
 // Après une modification du site, changer le numéro de version ci-dessous (v1, v2…).
-const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v2';
+const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v3';
 const FILES=[
 "./",
 "index.html",
@@ -23,6 +23,8 @@ const FILES=[
 "slides/slide-08-1280.webp",
 "slides/slide-08.webp",
 "audio/flash_magnesium.mp3",
+"audio/photobooth_charleston.mp3",
+"audio/vinyle_boucle.wav",
 "audio/projecteur_ambiance.mp3",
 "audio/rideau.mp3",
 "audio/silence.mp3",

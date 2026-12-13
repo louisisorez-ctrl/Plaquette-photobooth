@@ -3,7 +3,7 @@ PHOTOBOOTH VERTICAL — SITE DE TEST
 Copie du site « Le Photobooth — la séance » : sur ordinateur et téléphone couché,
 c'est exactement le même site. Sur téléphone ou tablette tenus droit, les 8 slides
 s'affichent en version verticale (dossier img/v/). Application, cache et réglages
-séparés du site actuel (nom « Photobooth vertical », cache photobooth-vertical-v2).
+séparés du site actuel (nom « Photobooth vertical », cache photobooth-vertical-v3).
 Après une modification : changer photobooth-vertical-v1 en v2, v3… dans sw.js.
 
 LE PHOTOBOOTH — LA SÉANCE : site prêt à mettre en ligne
@@ -28,6 +28,7 @@ LE PHOTOBOOTH — LA SÉANCE : site prêt à mettre en ligne
    (puis v3, etc.) pour que les téléphones prennent la nouvelle version.
 
 Réglages rapides (en haut du script dans index.html) :
-   VOL   = volumes des sons
+   VOL   = volumes des sons (musique = le Charleston joué au lever du rideau,
+           vinyle = crépitement de disque en boucle tant que le rideau est fermé)
    FX    = intensité du filtre vieux projecteur
    SMOKE = quantité et durée de la fumée de la slide des formats

@@ -392,7 +392,7 @@ font:600 clamp(15px,min(3.8vw,5vh),23px)/1 Oswald,sans-serif;color:#fde9c8;lette
 <script>
 {
 /* ---- réglages faciles ---- */
-const VOL={ambiance:.28,rideau:1,flash:1};      // volumes (0 à 1)
+const VOL={ambiance:.28,rideau:1,flash:1,musique:.9,vinyle:1.3};   // volumes (musique : le Charleston ; vinyle : crépitement d'attente avant le rideau)
 const FX={grain:.12,flicker:.035,weave:.6,scratch:.06,dust:.35};  // intensité du filtre projecteur
 
 const SLIDES=[
@@ -468,8 +468,10 @@ layout();
 addEventListener('resize',()=>{layout();goTo(cur,true)});
 
 /* ---------- son ---------- */
-const files={ambiance:'audio/projecteur_ambiance.mp3',rideau:'audio/rideau.mp3',flash:'audio/flash_magnesium.mp3',silence:'audio/silence.mp3'};
-let quiet=null, ctx=null, master=null, ambGain=null, ambSrc=null, bufs={}, soundOn=store.get('pbv-son')!=='off', unlocked=false;
+const files={ambiance:'audio/projecteur_ambiance.mp3',rideau:'audio/rideau.mp3',flash:'audio/flash_magnesium.mp3',silence:'audio/silence.mp3',
+  musique:'audio/photobooth_charleston.mp3',vinyle:'audio/vinyle_boucle.wav'};
+let quiet=null, ctx=null, master=null, ambGain=null, ambSrc=null, musGain=null, vinGain=null, vinSrc=null, bufs={}, soundOn=store.get('pbv-son')!=='off', unlocked=false;
+let musicOn=false, musicDone=false, vinWanted=false;
 const sbtn=P.sound; sbtn.setAttribute('aria-pressed',soundOn);
 try{
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -477,9 +479,11 @@ try{
   const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-10; comp.ratio.value=4; comp.connect(ctx.destination);
   master=ctx.createGain(); master.gain.value=soundOn?1:0; master.connect(comp);
   ambGain=ctx.createGain(); ambGain.gain.value=0; ambGain.connect(master);
+  musGain=ctx.createGain(); musGain.gain.value=VOL.musique; musGain.connect(master);
+  vinGain=ctx.createGain(); vinGain.gain.value=0; vinGain.connect(master);
 }catch(e){ctx=null}
 const ready={};
-for(const k of ['ambiance','rideau','flash']) ready[k]=fetch(files[k]).then(r=>{if(!r.ok) throw 0; return r.arrayBuffer()})
+for(const k of ['vinyle','rideau','flash','ambiance','musique']) ready[k]=fetch(files[k]).then(r=>{if(!r.ok) throw 0; return r.arrayBuffer()})
   .then(b=>ctx?new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko)):null).then(b=>{bufs[k]=b;return b}).catch(()=>null);
 const html={};                                  // secours si Web Audio n'est pas disponible
 function fallback(k,vol,loop){ try{ const a=html[k]||(html[k]=new Audio(files[k])); a.loop=!!loop; a.volume=soundOn?vol:0; a.currentTime=0; a.play().catch(()=>{}); }catch(e){} }
@@ -502,16 +506,41 @@ function startAmbience(){
   ready.ambiance.then(b=>{ if(!b||ambSrc) return; ambSrc=ctx.createBufferSource(); ambSrc.buffer=b; ambSrc.loop=true; ambSrc.connect(ambGain); ambSrc.start();
     ambGain.gain.setTargetAtTime(VOL.ambiance,ctx.currentTime,.8); });
 }
-function duck(){ if(!ctx) return; const t=ctx.currentTime; ambGain.gain.cancelScheduledValues(t); ambGain.gain.setTargetAtTime(VOL.ambiance*.3,t,.04); ambGain.gain.setTargetAtTime(VOL.ambiance,t+1.2,.4); }
+/* le crépitement du disque, en boucle : avant le lever du rideau, ou le temps que le morceau soit prêt */
+function startVinyl(){
+  if(!ctx||!soundOn||vinWanted) return; vinWanted=true;
+  ready.vinyle.then(b=>{ if(!b||!vinWanted||vinSrc) return;
+    vinSrc=ctx.createBufferSource(); vinSrc.buffer=b; vinSrc.loop=true; vinSrc.connect(vinGain); vinSrc.start();
+    const t=ctx.currentTime; vinGain.gain.cancelScheduledValues(t); vinGain.gain.setValueAtTime(0,t); vinGain.gain.setTargetAtTime(VOL.vinyle,t,.12); });
+}
+function stopVinyl(){
+  vinWanted=false; if(!vinSrc) return;
+  const s=vinSrc, t=ctx.currentTime; vinSrc=null;
+  vinGain.gain.cancelScheduledValues(t); vinGain.gain.setTargetAtTime(0,t,.05); try{ s.stop(t+.4); }catch(e){}
+}
+/* le morceau, depuis le début (aiguille, crépitement, fanfare de cuivres…) ; à la fin, l'ambiance projecteur reprend */
+function startMusic(){
+  if(musicDone){ startAmbience(); return; }
+  if(musicOn) return; musicOn=true;
+  if(!ctx){ fallback('musique',VOL.musique); if(html.musique) html.musique.onended=()=>{ musicDone=true; startAmbience(); }; return; }
+  if(!bufs.musique) startVinyl();
+  ready.musique.then(b=>{
+    stopVinyl();
+    if(!b){ musicDone=true; startAmbience(); return; }
+    const s=ctx.createBufferSource(); s.buffer=b; s.connect(musGain); s.onended=()=>{ musicDone=true; startAmbience(); }; s.start();
+  });
+}
+function duck(){ if(!ctx) return; const t=ctx.currentTime; ambGain.gain.cancelScheduledValues(t); ambGain.gain.setTargetAtTime(VOL.ambiance*.3,t,.04); ambGain.gain.setTargetAtTime(VOL.ambiance,t+1.2,.4);
+  musGain.gain.cancelScheduledValues(t); musGain.gain.setTargetAtTime(VOL.musique*.45,t,.04); musGain.gain.setTargetAtTime(VOL.musique,t+1.2,.4); }
 sbtn.addEventListener('click',e=>{
   e.stopPropagation(); unlock();
   soundOn=!soundOn; sbtn.setAttribute('aria-pressed',soundOn); store.set('pbv-son',soundOn?'on':'off');
   if(quiet){ try{ soundOn?quiet.play().catch(()=>{}):quiet.pause(); }catch(e){} }
-  if(ctx){ try{ctx.resume()}catch(e){} master.gain.setTargetAtTime(soundOn?1:0,ctx.currentTime,.08); if(soundOn) startAmbience(); }
+  if(ctx){ try{ctx.resume()}catch(e){} master.gain.setTargetAtTime(soundOn?1:0,ctx.currentTime,.08); if(soundOn&&started) startMusic(); }
   else for(const k in html) html[k].volume=soundOn?(k==='ambiance'?VOL.ambiance*.6:1):0;
-  if(soundOn&&!ctx&&!html.ambiance) startAmbience();
+  if(soundOn&&!ctx&&started&&!html.musique) startMusic();
 });
-document.addEventListener('visibilitychange',()=>{ if(!unlocked) return; try{ if(document.hidden){ ctx&&ctx.suspend(); quiet&&quiet.pause(); } else if(soundOn){ ctx&&ctx.resume(); quiet&&quiet.play().catch(()=>{}); } }catch(e){} });
+document.addEventListener('visibilitychange',()=>{ if(!unlocked&&!vinSrc) return; try{ if(document.hidden){ ctx&&ctx.suspend(); quiet&&quiet.pause(); } else if(soundOn){ ctx&&ctx.resume(); quiet&&quiet.play().catch(()=>{}); } }catch(e){} });
 
 /* ---------- navigation ---------- */
 let cur=0, started=false, finished=false, introTimer=0;
@@ -654,7 +683,7 @@ if(!reduce) requestAnimationFrame(tick);
 function openCurtain(animated){
   if(started){ finishIntro(); return; }
   started=true;
-  if(soundOn){ if(animated) play('rideau',VOL.rideau); startAmbience(); }
+  if(soundOn){ if(animated) play('rideau',VOL.rideau); startMusic(); }
   const h=SLIDES.findIndex(s=>s.id===location.hash.slice(1)); if(h>0) goTo(h,true);
   if(!animated||reduce){ finishIntro(); return; }
   intro.classList.add('open');
@@ -669,6 +698,15 @@ function finishIntro(){
   if(touch&&innerHeight>innerWidth&&mode!=='vert'&&!store.get('pbv-hint')){ store.set('pbv-hint','1'); const h=$('#hint'); h.classList.add('on'); setTimeout(()=>h.classList.remove('on'),4500); }
 }
 intro.addEventListener('click',e=>{ unlock(); if(AUTO_FULLSCREEN&&canFS&&!isApp&&!fsEl()) enterFS(); if(e.target.id==='skip'){ e.stopPropagation(); started?finishIntro():openCurtain(false); return; } openCurtain(true); });
+/* rideau fermé : le disque crépite en boucle. Les navigateurs n'autorisent le son qu'après un premier toucher,
+   sauf exceptions (application installée sur Android, ordinateur où le site a déjà été ouvert…) : on tente ;
+   sinon, le crépitement est celui du début du morceau, au lever du rideau. */
+if(ctx){
+  const pre=()=>{ if(!started&&ctx.state==='running') startVinyl(); };
+  try{ ctx.onstatechange=pre; }catch(e){}
+  try{ const r=ctx.resume(); if(r&&r.then) r.then(pre,()=>{}); }catch(e){}
+  pre();
+}
 /* application : fonctionne aussi hors connexion une fois ouverte une première fois */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 }
