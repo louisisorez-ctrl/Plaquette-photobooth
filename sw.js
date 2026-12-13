@@ -1,7 +1,7 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // SITE DE TEST « Photobooth vertical » : cache séparé de celui du site actuel (même adresse de base).
 // Après une modification du site, changer le numéro de version ci-dessous (v1, v2…).
-const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v5';
+const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v6';
 const FILES=[
 "./",
 "index.html",
@@ -105,7 +105,17 @@ const FILES=[
 "img/v/vivant/logo/paupiere-g.webp",
 "img/v/vivant/logo/paupiere-d.webp",
 "img/v/vivant/logo/main-pouce.webp",
-"mascottes.js"
+"mascottes.js",
+"img/v/vivant/salut/fond-h.webp",
+"img/v/vivant/garde/fond-h.webp",
+"img/v/vivant/flash/fond-h.webp",
+"img/v/vivant/marche/fond-h.webp",
+"img/v/vivant/pensif/fond-h.webp",
+"img/v/vivant/saut/fond-h.webp",
+"img/v/vivant/logo/fond-h.webp",
+"img/v/vivant/lampe-h/pupille-g.webp",
+"img/v/vivant/lampe-h/paupiere-g.webp",
+"img/v/vivant/lampe-h/fond-h.webp"
 ];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });

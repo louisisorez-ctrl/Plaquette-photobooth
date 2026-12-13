@@ -42,3 +42,6 @@ MASCOTTES VIVANTES (version verticale)
 - img/v/vivant/<mascotte>/ : chaque mascotte découpée en calques (fond retouché, pupilles,
   paupières, mains). Les images d'origine de img/v/ sont conservées telles quelles.
 - Aucun panneau de test sur le site public.
+- Mode horizontal (téléphone couché, ordinateur) : les mêmes gestes sur les affiches 16:9.
+  Un calque par affiche (<template id="mv-h"> dans index.html, fichiers fond-h.webp) n'apparaît
+  que pendant un geste ; au repos, c'est l'affiche d'origine qui s'affiche, intacte.

@@ -8,6 +8,8 @@
      rot    main qui pivote autour du poignet (data-nom, data-pivot = "x y")
      pli    bout de chaussure plié (data-pli = x de la pliure)
    Éléments de la carte animés aussi : [data-mv-lumiere] (faisceau de la lampe).
+   Mode horizontal : <svg … data-h> posé sur l'affiche 16:9 (dans <template id="mv-h">), invisible au repos :
+   il n'apparaît que pendant un geste, avec le décor reconstitué derrière les parties qui bougent.
    Au repos, chaque mascotte est identique à son image d'origine.
    Les personnalités (gestes, durées, fréquences) sont dans PERSOS ci-dessous.
    ========================================================================== */
@@ -81,6 +83,11 @@ const PERSOS={
       {nom:'lumiere',tous:[20000,40000],joue:m=>G.lumiere(m)},
       {nom:'doigt',tous:[25000,50000],joue:m=>G.tapote(m,'doigt',5,2)},
       {nom:'cote',tous:[30000,60000],joue:regard('droite',600)}]},
+  lampeh:{ regards:{gauche:[-14,2],face:[-7,-5],haut:[-4,-12]},     // affiche 16:9 des tarifs : un œil ouvert, l'autre fait déjà un clin d'œil
+    gestes:[{nom:'cligne',tous:[8000,15000],joue:m=>G.cligne(m)},
+      {nom:'prix',tous:[15000,30000],joue:regard('gauche',800)},     // regarde le tableau des prix
+      {nom:'visiteur',tous:[20000,40000],joue:regard('face',900)},
+      {nom:'haut',tous:[25000,45000],joue:regard('haut',900)}]},
   saut:{ regards:{droite:[17,-3],face:[10,-5],haut:[6,-12]},
     gestes:[{nom:'cligne',tous:[8000,15000],joue:m=>G.cligne(m)},
       {nom:'cote',tous:[15000,30000],joue:regard('droite',650)},
@@ -100,7 +107,9 @@ class Mascotte{
     this.svg=svg;this.p=PERSOS[svg.dataset.perso];
     const q=s=>[...svg.querySelectorAll(s)];
     this.pups=q('[data-mv=pup]');this.lids=q('[data-mv=lid]');this.rots=q('[data-mv=rot]');this.plis=q('[data-mv=pli]');
-    this.lums=[...(svg.closest('.vframe')||document).querySelectorAll('[data-mv-lumiere]')];
+    this.h=svg.hasAttribute('data-h');            // calque posé sur une affiche 16:9 : invisible au repos
+    const carte=svg.closest('.vframe');this.lums=carte?[...carte.querySelectorAll('[data-mv-lumiere]')]:[];
+    this.gestes=this.p.gestes.filter(g=>g.nom!=='lumiere'||this.lums.length);
     this.zero={px:0,py:0,'cl:g':0,'cl:d':0,pli:0,lum:1};for(const r of this.rots)this.zero['r:'+r.dataset.nom]=0;
     this.st={...this.zero};this.gen=0;this.auto=true;this.dans=false;this.encours=null;this.du=null;
   }
@@ -111,6 +120,7 @@ class Mascotte{
     const k=s.pli/(this.plis.length||1);
     for(const e of this.plis){const x=e.dataset.pli;k?e.setAttribute('transform',`translate(${x} 0) skewY(${(-k).toFixed(3)}) translate(${-x} 0)`):e.removeAttribute('transform')}
     for(const e of this.lums)e.style.opacity=s.lum===1?'':s.lum.toFixed(3);
+    if(this.h)this.svg.style.visibility=Object.keys(this.zero).every(k=>s[k]===this.zero[k])?'hidden':'visible';
   }
   vers(to,ms,e='doux'){const g=this.gen;return new Promise((ok,stop)=>{const from={...this.st},t0=performance.now();
     const pas=now=>{if(g!==this.gen)return stop(STOP);const k=Math.min(1,(now-t0)/ms),v=EASE[e](k);
@@ -119,13 +129,13 @@ class Mascotte{
   pause(ms){const g=this.gen;return new Promise((ok,stop)=>setTimeout(()=>g===this.gen?ok():stop(STOP),ms))}
   repos(){this.gen++;clearTimeout(this.timer);this.encours=null;this.prochain=null;this.st={...this.zero};this.draw()}
   peut(){return this.auto&&this.dans&&!document.hidden&&!RM.matches}
-  demarre(){this.repos();if(!this.peut())return;const t=performance.now(),gs=this.p.gestes;
+  demarre(){this.repos();if(!this.peut())return;const t=performance.now(),gs=this.gestes;
     this.libre=t+hasard(DEPART);this.du={};this.dernier=null;
     const legers=gs.filter(g=>['cligne','cote','visiteur'].includes(g.nom)),premier=legers[Math.random()*legers.length|0];
     for(const g of gs)this.du[g.nom]=g===premier?this.libre:this.libre+1500+(g.apres||0)+hasard(g.tous)*.5;
     if(!rideauFerme())this.planifie()}           // rideau fermé : on attend qu'il s'ouvre
   planifie(){clearTimeout(this.timer);if(!this.du)return;const t=performance.now();
-    const g=this.p.gestes.filter(x=>x.nom!==this.dernier).sort((a,b)=>this.du[a.nom]-this.du[b.nom])[0];
+    const g=this.gestes.filter(x=>x.nom!==this.dernier).sort((a,b)=>this.du[a.nom]-this.du[b.nom])[0];
     const quand=Math.max(this.du[g.nom],this.libre);this.prochain={nom:g.nom,quand};
     this.timer=setTimeout(()=>this.lance(g),quand-t)}
   async lance(g){if(this.encours)return;this.encours=g.nom;this.prochain=null;const gen=this.gen;
@@ -135,6 +145,8 @@ class Mascotte{
     if(this.peut())this.planifie()}
 }
 
+const th=document.getElementById('mv-h');      // calques des affiches 16:9 (téléphone couché, ordinateur)
+if(th)for(const svg of [...th.content.children]){const f=document.querySelector('#'+svg.dataset.slide+' .frame');if(f)f.appendChild(svg)}
 const intro=document.getElementById('intro');
 const rideauFerme=()=>!!intro&&intro.isConnected&&!intro.classList.contains('open');
 const liste=[...document.querySelectorAll('svg.mascotte-vivante')].filter(s=>PERSOS[s.dataset.perso]).map(s=>new Mascotte(s));
@@ -148,7 +160,7 @@ if(intro){let fait=false;
   const leve=delai=>{if(fait)return;fait=true;
     for(const m of liste)if(m.dans&&!m.p.accueil)m.demarre();
     setTimeout(()=>{const m=liste.find(x=>x.dans&&x.p.accueil);if(!m||!m.auto||RM.matches||document.hidden)return;
-      m.demarre();const c=m.p.gestes.find(x=>x.nom==='coucou');m.lance({nom:'coucou',tous:c&&c.tous,joue:m.p.accueil})},delai)};
+      m.demarre();const c=m.gestes.find(x=>x.nom==='coucou');m.lance({nom:'coucou',tous:c&&c.tous,joue:m.p.accueil})},delai)};
   new MutationObserver(()=>{if(intro.classList.contains('open'))leve(650)}).observe(intro,{attributes:true,attributeFilter:['class']});
   new MutationObserver(()=>{if(!intro.isConnected)leve(250)}).observe(document.body,{childList:true});
 }
