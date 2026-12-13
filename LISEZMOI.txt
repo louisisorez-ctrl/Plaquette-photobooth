@@ -3,7 +3,7 @@ PHOTOBOOTH VERTICAL — SITE DE TEST
 Copie du site « Le Photobooth — la séance » : sur ordinateur et téléphone couché,
 c'est exactement le même site. Sur téléphone ou tablette tenus droit, les 8 slides
 s'affichent en version verticale (dossier img/v/). Application, cache et réglages
-séparés du site actuel (nom « Photobooth vertical », cache photobooth-vertical-v1).
+séparés du site actuel (nom « Photobooth vertical », cache photobooth-vertical-v2).
 Après une modification : changer photobooth-vertical-v1 en v2, v3… dans sw.js.
 
 LE PHOTOBOOTH — LA SÉANCE : site prêt à mettre en ligne
