@@ -32,3 +32,13 @@ Réglages rapides (en haut du script dans index.html) :
            vinyle = crépitement de disque en boucle tant que le rideau est fermé)
    FX    = intensité du filtre vieux projecteur
    SMOKE = quantité et durée de la fumée de la slide des formats
+
+
+MASCOTTES VIVANTES (version verticale)
+--------------------------------------
+- mascottes.js : moteur commun + une personnalité par mascotte (gestes, durées, fréquences)
+  en haut du fichier. Première petite animation ~3 s après l'arrivée sur la slide, puis gestes
+  rares et aléatoires, un seul à la fois. Rien ne bouge si le téléphone demande moins d'animations.
+- img/v/vivant/<mascotte>/ : chaque mascotte découpée en calques (fond retouché, pupilles,
+  paupières, mains). Les images d'origine de img/v/ sont conservées telles quelles.
+- Aucun panneau de test sur le site public.

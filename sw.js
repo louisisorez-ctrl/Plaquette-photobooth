@@ -1,7 +1,7 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // SITE DE TEST « Photobooth vertical » : cache séparé de celui du site actuel (même adresse de base).
 // Après une modification du site, changer le numéro de version ci-dessous (v1, v2…).
-const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v3';
+const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v4';
 const FILES=[
 "./",
 "index.html",
@@ -54,7 +54,58 @@ const FILES=[
 "img/v/perf.png",
 "img/v/tirage-10x15.webp",
 "img/v/tirage-horizontal.webp",
-"img/v/tirage-marque-page.webp"
+"img/v/tirage-marque-page.webp",
+"img/v/vivant/salut/base.webp",
+"img/v/vivant/salut/pupille-g.webp",
+"img/v/vivant/salut/pupille-d.webp",
+"img/v/vivant/salut/paupiere-g.webp",
+"img/v/vivant/salut/paupiere-d.webp",
+"img/v/vivant/salut/main-coucou.webp",
+"img/v/vivant/garde/base.webp",
+"img/v/vivant/garde/pupille-g.webp",
+"img/v/vivant/garde/pupille-d.webp",
+"img/v/vivant/garde/paupiere-g.webp",
+"img/v/vivant/garde/paupiere-d.webp",
+"img/v/vivant/flash/base.webp",
+"img/v/vivant/flash/pupille-g.webp",
+"img/v/vivant/flash/pupille-d.webp",
+"img/v/vivant/flash/paupiere-g.webp",
+"img/v/vivant/flash/paupiere-d.webp",
+"img/v/vivant/marche/base.webp",
+"img/v/vivant/marche/pupille-g.webp",
+"img/v/vivant/marche/pupille-d.webp",
+"img/v/vivant/marche/paupiere-g.webp",
+"img/v/vivant/marche/paupiere-d.webp",
+"img/v/vivant/marche/main-pouce.webp",
+"img/v/vivant/marche/main-tete.webp",
+"img/v/vivant/pensif/base.webp",
+"img/v/vivant/pensif/pupille-g.webp",
+"img/v/vivant/pensif/pupille-d.webp",
+"img/v/vivant/pensif/paupiere-g.webp",
+"img/v/vivant/pensif/paupiere-d.webp",
+"img/v/vivant/pensif/main.webp",
+"img/v/vivant/pensif/pied-1.webp",
+"img/v/vivant/pensif/pied-2.webp",
+"img/v/vivant/pensif/pied-3.webp",
+"img/v/vivant/lampe/base.webp",
+"img/v/vivant/lampe/pupille-g.webp",
+"img/v/vivant/lampe/pupille-d.webp",
+"img/v/vivant/lampe/paupiere-g.webp",
+"img/v/vivant/lampe/paupiere-d.webp",
+"img/v/vivant/lampe/main-doigt.webp",
+"img/v/vivant/saut/base.webp",
+"img/v/vivant/saut/pupille-g.webp",
+"img/v/vivant/saut/pupille-d.webp",
+"img/v/vivant/saut/paupiere-g.webp",
+"img/v/vivant/saut/paupiere-d.webp",
+"img/v/vivant/saut/main-coucou.webp",
+"img/v/vivant/logo/base.webp",
+"img/v/vivant/logo/pupille-g.webp",
+"img/v/vivant/logo/pupille-d.webp",
+"img/v/vivant/logo/paupiere-g.webp",
+"img/v/vivant/logo/paupiere-d.webp",
+"img/v/vivant/logo/main-pouce.webp",
+"mascottes.js"
 ];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
