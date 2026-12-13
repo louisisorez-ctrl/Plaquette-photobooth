@@ -1,7 +1,7 @@
 // Le Photobooth : mise en cache pour l'ouvrir même sans réseau (salons, mariages…)
 // SITE DE TEST « Photobooth vertical » : cache séparé de celui du site actuel (même adresse de base).
 // Après une modification du site, changer le numéro de version ci-dessous (v1, v2…).
-const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v10';
+const PREFIX='photobooth-vertical-', VERSION=PREFIX+'v11';
 const FILES=[
 "./",
 "index.html",
@@ -116,7 +116,9 @@ const FILES=[
 "img/v/vivant/lampe-h/paupiere-g.webp",
 "img/v/vivant/lampe-h/fond-h.webp"
 ];
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
+// toujours la version publiée, jamais une copie gardée par le navigateur
+const FRAIS=()=>FILES.map(u=>new Request(u,{cache:'reload'}));
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FRAIS())).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET') return;
@@ -129,4 +131,4 @@ self.addEventListener('fetch',e=>{
 
 // Le site actuel efface les caches qui ne sont pas les siens quand il se met à jour :
 // à chaque ouverture avec du réseau, on remet notre copie en place si elle a disparu.
-function refill(){ caches.open(VERSION).then(c=>c.match('fonts/eczar-800.woff2').then(hit=>hit||c.addAll(FILES))).catch(()=>{}); }
+function refill(){ caches.open(VERSION).then(c=>c.match('fonts/eczar-800.woff2').then(hit=>hit||c.addAll(FRAIS()))).catch(()=>{}); }
