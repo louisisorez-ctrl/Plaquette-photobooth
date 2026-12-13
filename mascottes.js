@@ -164,5 +164,42 @@ if(intro){let fait=false;
   new MutationObserver(()=>{if(intro.classList.contains('open'))leve(650)}).observe(intro,{attributes:true,attributeFilter:['class']});
   new MutationObserver(()=>{if(!intro.isConnected)leve(250)}).observe(document.body,{childList:true});
 }
+/* ---------- Coulisses : rideau fermé, la mascotte passe la tête entre les rideaux ---------- */
+PERSOS.coulisse={regards:{face:[-3,-9],gauche:[-10,-6],droite:[6,-6],haut:[-2,-14]},gestes:[]};
+const cz=document.getElementById('coulisse');
+if(cz&&intro){
+  const corps=cz.querySelector('.pk'), m=new Mascotte(cz.querySelector('svg'));
+  let gen=0, x=0, rot=0, anim=null, derniere=-1;
+  const pos=(tx,r)=>`translateX(${(+tx).toFixed(1)}px) rotate(${r}deg)`;
+  const place=cle=>+cz.dataset[cle]||0;
+  const pret=()=>intro.isConnected&&cz.classList.contains('on')&&!intro.classList.contains('open')&&!intro.classList.contains('roule')&&!document.hidden&&!RM.matches;
+  const bouge=(cle,r,ms,ease)=>new Promise((ok,ko)=>{const g=gen,to=place(cle);
+    anim=corps.animate([{transform:pos(x,rot)},{transform:pos(to,r)}],{duration:ms,easing:ease});
+    x=to;rot=r;corps.style.transform=pos(x,rot);cz.classList.toggle('dehors',cle!=='cache');
+    anim.onfinish=()=>g===gen?ok():ko(STOP);anim.oncancel=()=>ko(STOP)});
+  const attends=ms=>{const g=gen;return new Promise((ok,ko)=>setTimeout(()=>g===gen?ok():ko(STOP),ms))};
+  const SORT='cubic-bezier(.22,.9,.35,1.18)', RENTRE='cubic-bezier(.55,0,.8,.2)';
+  const face=()=>m.vers({px:-3,py:-9},170), yeux0=()=>m.vers({px:0,py:0},200);
+  const SCENES=[
+    async()=>{await bouge('demi',2,700,SORT);await m.pause(320);await G.regard(m,'gauche',520);await G.cligne(m,false);await m.pause(200);   // un œil… puis toute la tête, et coucou
+      await bouge('sort',5,420,SORT);await face();await G.agite(m,'coucou',10,3);await m.pause(250);await G.cligne(m,false);await yeux0();await m.pause(180);await bouge('cache',0,520,RENTRE)},
+    async()=>{await bouge('sort',4,620,SORT);await face();await m.pause(700);await G.cligne(m,true);await m.pause(250);await yeux0();await bouge('cache',0,480,RENTRE)},
+    async()=>{await bouge('demi',2,640,SORT);await G.regard(m,'haut',650);await G.regard(m,'gauche',520);await bouge('cache',0,420,RENTRE)},
+    async()=>{await bouge('sort',5,520,SORT);await face();await G.agite(m,'coucou',9,2);await yeux0();await bouge('cache',0,460,RENTRE)}];
+  const arrete=vite=>{const cur=getComputedStyle(corps).transform;gen++;m.repos();if(anim)try{anim.cancel()}catch(e){}
+    x=place('cache');rot=0;const fin=pos(x,0);corps.style.transform=fin;cz.classList.remove('dehors');
+    if(vite&&cur&&cur!=='none')corps.animate([{transform:cur},{transform:fin}],{duration:260,easing:'ease-in'})};
+  const boucle=async()=>{arrete(false);
+    if(RM.matches){if(cz.classList.contains('on')){x=place('sort');rot=4;corps.style.transform=pos(x,rot);cz.classList.add('dehors')}return}
+    if(!pret())return;let i=0;
+    try{await attends(1100);
+      while(pret()){let k=0;if(i){do k=1+(Math.random()*(SCENES.length-1)|0);while(k===derniere)}derniere=k;
+        await SCENES[k]();i++;await attends(hasard([3200,6500]))}}
+    catch(e){if(e!==STOP)throw e}};
+  intro.addEventListener('scene',boucle);
+  new MutationObserver(()=>{if(intro.classList.contains('roule')||intro.classList.contains('open'))arrete(true)}).observe(intro,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',()=>document.hidden?arrete(false):boucle());
+  boucle();
+}
 window.MascottesVivantes={liste,G};   // utilisé seulement par le banc d'essai privé
 })();
