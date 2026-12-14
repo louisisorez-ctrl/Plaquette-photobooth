@@ -259,6 +259,7 @@ background:linear-gradient(90deg,rgba(70,35,0,.6),rgba(70,35,0,0) 30%,rgba(255,2
 /* logo « présente » au-dessus du panneau, quand il y a la place */
 .presente{position:absolute;left:50%;top:var(--prt,80px);z-index:9;display:none;flex-direction:column;align-items:center;transform:translateX(-50%);pointer-events:none;transition:opacity .5s}
 .presente.on{display:flex}
+@media (orientation:landscape){.presente.on{display:none}}   /* écran à l'horizontale : pas de logo, il passerait devant le panneau */
 .presente img{height:var(--prh,110px);width:auto;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
 .presente span{margin-top:2px;padding-left:.34em;font:600 clamp(13px,min(3.8vw,2.4vh),19px)/1 Oswald,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#f8e6bd;text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 14px rgba(255,196,110,.45)}
 .open .presente,.open .coulisse,.open .fente,.open .rampe-lum,.open .plancher,.open .cordon,.roule .cordon{opacity:0}
@@ -558,7 +559,7 @@ function layout(){
   s.setProperty('--logo',(m==='vert'?62:m==='side'?Math.max(42,(gut-14)*.78):Math.min(W*.22,valH*.95,125))+'px');
   intro.toggleAttribute('data-up',!valH); intro.toggleAttribute('data-gone',gut<=2);
   val.toggleAttribute('data-off',!valH); $('#seats').toggleAttribute('data-off',!barH);
-  if(intro.isConnected) requestAnimationFrame(introScene);
+  if(intro.isConnected){ requestAnimationFrame(introScene); setTimeout(introScene,400); }   // 2e passage : après une rotation, la taille finale arrive parfois en retard
   body.classList.toggle('portrait',H>W); body.classList.toggle('vert',m==='vert');
   if(m!==mode){ mode=m;
     if(m==='side'){ bar.hidden=true; gl.hidden=gr.hidden=false;
@@ -811,7 +812,7 @@ function introScene(){
   const valB=$('#intro .top').getBoundingClientRect().bottom, floorT=H-fl, seam=W*.505;
   /* logo « présente » */
   const room=sT-valB-10;
-  if(room>=84){ const prh=Math.round(Math.min(150,room*.62)); pres.style.setProperty('--prh',prh+'px'); pres.style.setProperty('--prt',Math.round(valB+(room-prh-22)/2+4)+'px'); pres.classList.add('on'); }
+  if(H>W&&room>=84){ const prh=Math.round(Math.min(150,room*.62)); pres.style.setProperty('--prh',prh+'px'); pres.style.setProperty('--prt',Math.round(valB+(room-prh-22)/2+4)+'px'); pres.classList.add('on'); }
   else pres.classList.remove('on');
   /* mascotte : entre les rideaux sous le panneau ; sinon, de derrière le panneau */
   const below=floorT-sB, cote=below<124;
